@@ -1,0 +1,15 @@
+{
+  "name": "krikbuzz-live",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Krikbuzz Live - AI-Powered Real-Time Cricket Match Centre",
+  "scripts": {
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build": "npm --prefix backend run build && npm --prefix frontend run build",
+    "test": "npm --prefix backend test",
+    "loadtest": "npm --prefix backend run loadtest",
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down"
+  }
+}
