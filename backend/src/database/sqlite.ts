@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
-import { DatabaseSync } from 'node:sqlite';
+import type { DatabaseSync as NodeDatabaseSync } from 'node:sqlite';
 import {
   BallRecord,
   ChatMessageRecord,
@@ -105,11 +105,13 @@ function isUniqueError(err: unknown): boolean {
 
 export class SqliteRepository implements DatabaseRepository {
   readonly mode = 'sqlite-local' as const;
-  private db: DatabaseSync | null = null;
+  private db: NodeDatabaseSync | null = null;
 
   constructor(private readonly dbPath: string) {}
 
   async init(): Promise<void> {
+    // Load node:sqlite lazily so Node 20/22 cloud hosts using PostgreSQL never crash on import
+    const { DatabaseSync } = require('node:sqlite') as { DatabaseSync: typeof NodeDatabaseSync };
     if (this.dbPath !== ':memory:') {
       const dir = path.dirname(this.dbPath);
       fs.mkdirSync(dir, { recursive: true });
@@ -213,7 +215,7 @@ export class SqliteRepository implements DatabaseRepository {
     }
   }
 
-  private conn(): DatabaseSync {
+  private conn(): NodeDatabaseSync {
     if (!this.db) throw new Error('SQLite database not initialized');
     return this.db;
   }
