@@ -4,7 +4,24 @@
   "installCommand": "npm install",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "headers": [
+    {
+      "source": "/sw.js",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
+      ]
+    },
+    {
+      "source": "/index.html",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
+      ]
+    }
+  ],
   "rewrites": [
-    { "source": "/((?!api/|ws).*)", "destination": "/index.html" }
+    {
+      "source": "/((?!api/|ws|assets/|images/|sw\\.js|manifest\\.json|icon\\.svg).*)",
+      "destination": "/index.html"
+    }
   ]
 }
