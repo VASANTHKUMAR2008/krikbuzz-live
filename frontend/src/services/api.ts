@@ -48,7 +48,13 @@ export function setStoredToken(token: string | null): void {
 export function getCachedSnapshot(matchId: string): MatchSnapshot | null {
   try {
     const raw = localStorage.getItem(`${SNAPSHOT_CACHE_PREFIX}${matchId}`);
-    return raw ? (JSON.parse(raw) as MatchSnapshot) : null;
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as MatchSnapshot;
+    if (!parsed || !parsed.match || !parsed.current) {
+      localStorage.removeItem(`${SNAPSHOT_CACHE_PREFIX}${matchId}`);
+      return null;
+    }
+    return parsed;
   } catch {
     return null;
   }
@@ -93,7 +99,19 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
     headers,
   });
 
-  const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+  const contentType = res.headers.get('content-type') || '';
+  if (!contentType.includes('application/json')) {
+    throw new ApiError(
+      'Backend API is not connected on this deployment.',
+      res.status === 200 ? 503 : res.status,
+      { backendDisconnected: true }
+    );
+  }
+
+  const data = (await res.json().catch(() => null)) as Record<string, unknown> | null;
+  if (!data) {
+    throw new ApiError('Invalid JSON response from server.', 502, { backendDisconnected: true });
+  }
   if (!res.ok) {
     throw new ApiError(
       String(data.error || `Request failed (${res.status})`),
@@ -125,6 +143,9 @@ export const api = {
 
   getMatch: async (matchId: string) => {
     const snap = await request<MatchSnapshot>(`/api/matches/${encodeURIComponent(matchId)}`);
+    if (!snap || !snap.match || !snap.current) {
+      throw new ApiError('Incomplete match snapshot received.', 502, { backendDisconnected: true });
+    }
     setCachedSnapshot(matchId, snap);
     return snap;
   },

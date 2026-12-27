@@ -85,17 +85,38 @@ export const MatchCentrePage: React.FC = () => {
 
   if (!live.snapshot) {
     return (
-      <div className="card-surface mx-auto max-w-lg rounded-3xl p-8 text-center">
-        <h2 className="font-display text-xl font-bold text-white">Match Unavailable</h2>
-        <p className="mt-2 text-sm text-slate-400">
-          {live.error || 'Could not load this match. Please check that the backend is running.'}
-        </p>
-        <Link
-          to="/matches"
-          className="mt-5 inline-flex items-center gap-2 rounded-xl bg-limebuzz px-5 py-2.5 text-sm font-bold text-navy-950"
-        >
-          <ArrowLeft className="h-4 w-4" /> Back to Matches
-        </Link>
+      <div className="space-y-5">
+        <div className="card-surface mx-auto max-w-xl rounded-3xl p-8 text-center">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-400/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-300 border border-amber-400/30">
+            Backend Not Connected
+          </span>
+          <h2 className="mt-4 font-display text-2xl font-bold text-white">Live Match API Unreachable</h2>
+          <p className="mt-2 text-sm text-slate-300">
+            {live.error || 'Could not reach the backend server for this match.'}
+          </p>
+          <div className="mt-5 rounded-2xl border border-slate-700/60 bg-navy-950/80 p-4 text-left text-xs text-slate-300">
+            <div className="font-semibold text-limebuzz">To connect live scores &amp; WebSockets on Vercel:</div>
+            <ol className="mt-2 list-decimal space-y-1 pl-4 text-slate-400">
+              <li>Deploy the <code className="text-slate-200">backend/</code> folder on Render or Railway.</li>
+              <li>In Vercel → <strong>Settings → Environment Variables</strong>, set <code className="text-cyanbuzz">VITE_API_URL</code> and <code className="text-cyanbuzz">VITE_WS_URL</code>.</li>
+              <li>Click <strong>Redeploy</strong> in Vercel.</li>
+            </ol>
+          </div>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <button
+              onClick={() => window.location.reload()}
+              className="inline-flex items-center gap-2 rounded-xl bg-limebuzz px-5 py-2.5 text-sm font-bold text-navy-950"
+            >
+              Retry Connection
+            </button>
+            <Link
+              to="/matches"
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-navy-800 px-5 py-2.5 text-sm font-semibold text-white"
+            >
+              <ArrowLeft className="h-4 w-4" /> Back to Matches
+            </Link>
+          </div>
+        </div>
       </div>
     );
   }
